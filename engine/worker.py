@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from queue import Empty
-from threading import Event as ThreadEvent, Thread
-from typing import Optional, Protocol
+from threading import Event as ThreadEvent
+from threading import Thread
+from typing import Protocol
 
 from engine.logger import get_logger
 
@@ -10,7 +11,7 @@ logger = get_logger(__name__)
 
 
 class TaskQueue(Protocol):
-    def get(self, block: bool = True, timeout: Optional[float] = None) -> object: ...
+    def get(self, block: bool = True, timeout: float | None = None) -> object: ...
     def task_done(self) -> None: ...
 
 

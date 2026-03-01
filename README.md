@@ -71,6 +71,24 @@ python -m examples.demo
 python -m pytest -q
 ```
 
+Coverage is enforced in CI with a minimum threshold of `85%` for the `engine` package.
+
+## Quality Gates
+
+- Linting: `ruff check .`
+- Type checking: `mypy`
+- Tests + coverage: `pytest -q` (configured via `pyproject.toml`)
+- CI workflow: `.github/workflows/python-app.yml` on push and pull request
+
+## Local Dev Setup
+
+```bash
+python -m pip install -e .[dev]
+ruff check .
+mypy --explicit-package-bases engine main.py examples/demo.py
+pytest -q
+```
+
 ## Project Structure
 
 ```text

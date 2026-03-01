@@ -4,14 +4,14 @@ import time
 from itertools import count
 from queue import PriorityQueue, Queue
 from threading import Event as ThreadEvent
-from typing import Any, Optional, Union
+from typing import Any
 
 from engine.logger import get_logger
 from engine.worker import Worker
 
 logger = get_logger(__name__)
 
-QueueType = Union[Queue[object], PriorityQueue[Any]]
+QueueType = Queue[object] | PriorityQueue[Any]
 _SENTINEL_PRIORITY = float("inf")
 _SENTINEL_COUNTER = count()
 
@@ -44,7 +44,7 @@ class Dispatcher:
         else:
             self.queue.put(event)
 
-    def wait_all(self, timeout: Optional[float] = None) -> bool:
+    def wait_all(self, timeout: float | None = None) -> bool:
         """
         Wait until all tasks are completed.
         Returns True if completed, False if timed out.
@@ -60,7 +60,7 @@ class Dispatcher:
             time.sleep(0.05)
         return getattr(self.queue, "unfinished_tasks", 0) == 0
 
-    def stop(self, *, timeout: Optional[float] = None, force: bool = False) -> bool:
+    def stop(self, *, timeout: float | None = None, force: bool = False) -> bool:
         """
         Clean shutdown:
         - waits for tasks (with optional timeout)

@@ -5,6 +5,7 @@ def configure_logger(level: int = logging.INFO) -> None:
     logging.basicConfig(
         level=level,
         format="%(asctime)s | %(levelname)s | %(threadName)s | %(name)s | %(message)s",
+        force=True,
     )
 
 

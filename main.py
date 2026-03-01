@@ -1,10 +1,11 @@
+import time
+
 from engine.dispatcher import Dispatcher
 from engine.events import Event
 from engine.logger import configure_logger
-import time
 
 
-def main():
+def main() -> None:
     configure_logger()
 
     dispatcher = Dispatcher(num_workers=3)
