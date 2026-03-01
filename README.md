@@ -1,3 +1,7 @@
+[![Python](https://img.shields.io/badge/python-3.8%2B-blue)]()
+[![License](https://img.shields.io/badge/license-MIT-green)]()
+[![Build](https://github.com/Archangel-77/event-driven-task-engine/actions/workflows/python-app.yml/badge.svg)]()
+
 # Event-Driven Task Engine (Python)
 
 A lightweight, modular event-driven task processing engine built in Python.
@@ -30,6 +34,22 @@ Client Code
 → Thread-safe Queue  
 → Worker Threads  
 → Event Handlers  
++-------------+
+|   Client    |
++-------------+
+         |
+         v
++----------------+
+|  Dispatcher    |
++----------------+
+         |
+         v
++----------------+
+| Thread-Safe Q  |
++----------------+
+   |     |     |
+   v     v     v
+Worker1 Worker2 WorkerN
 
 ### Core Components
 

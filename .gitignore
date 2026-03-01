@@ -16,7 +16,7 @@ dist/
 # Logs
 *.log
 
-# OS files
+# OS junk
 .DS_Store
 Thumbs.db
 
