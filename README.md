@@ -6,195 +6,93 @@
 
 A lightweight, modular event-driven task processing engine built in Python.
 
-This repository demonstrates clean architecture principles, thread-based concurrency, queue-driven message passing, and structured runtime behavior. It is intentionally minimal, but designed to reflect production-style backend engineering decisions.
+This project demonstrates event-driven design, thread-based concurrency, queue-backed coordination, and clean component boundaries in a compact codebase.
 
----
+## Architecture
 
-## Project Purpose
+```text
+                    +------------------+
+                    |  Client / Demo   |
+                    +------------------+
+                              |
+                              | dispatch(event, priority?)
+                              v
+                    +------------------+
+                    |    Dispatcher    |
+                    | start/stop/wait  |
+                    +------------------+
+                              |
+                 +------------+------------+
+                 |                         |
+                 v                         v
+         +---------------+         +----------------+
+         | Queue         |         | PriorityQueue  |
+         | FIFO mode     |         | priority mode  |
+         +---------------+         +----------------+
+                 \                         /
+                  \                       /
+                   v                     v
+                  +-----------------------+
+                  |      Worker Threads   |
+                  |   event.handle()      |
+                  +-----------------------+
+```
 
-This project serves as a focused demonstration of:
+## Core Components
 
-- Event-driven system design
-- Thread-based concurrency in Python
-- Message queue coordination
-- Separation of concerns
-- Clean project structure
-- Maintainable and extensible architecture
+- `Dispatcher`
+- `Worker`
+- `Event`
+- `Logger`
 
-It is not a framework, but an architectural example.
+## Concurrency Guarantees
 
----
+- `dispatch()` is rejected before `start()` with a `RuntimeError`.
+- In priority mode, events are enqueued as `(priority, sequence, event)` tuples.
+- Lower numeric priority runs first (`0` before `5` before `10`).
+- Sequence IDs preserve insertion order for equal priorities.
+- `wait_all(timeout=...)` returns `False` if tasks are still unfinished after timeout.
+- `stop(timeout=...)` waits for completion, then performs graceful worker shutdown.
+- In priority mode, shutdown uses priority-safe sentinel tuples (no heap type errors).
+- Worker shutdown is deterministic: one sentinel per worker, then `join()`.
 
-## High-Level Architecture
+## Running
 
-The engine follows a simple message-driven processing model:
-
-Client Code  
-→ Dispatcher  
-→ Thread-safe Queue  
-→ Worker Threads  
-→ Event Handlers  
-+-------------+
-|   Client    |
-+-------------+
-         |
-         v
-+----------------+
-|  Dispatcher    |
-+----------------+
-         |
-         v
-+----------------+
-| Thread-Safe Q  |
-+----------------+
-   |     |     |
-   v     v     v
-Worker1 Worker2 WorkerN
-
-### Core Components
-
-- **Dispatcher**
-  - Owns the central queue
-  - Manages worker lifecycle
-  - Accepts and routes events
-
-- **Worker**
-  - Runs in its own thread
-  - Consumes events from the queue
-  - Executes event logic safely
-
-- **Event**
-  - Encapsulates executable task logic
-  - Defines its own `handle()` method
-
-- **Logger**
-  - Provides structured runtime visibility
-  - Assists in debugging and tracing
-
----
-
-## Concurrency Model
-
-The engine uses:
-
-- `threading.Thread`
-- `queue.Queue` (thread-safe)
-- Sentinel-based graceful shutdown
-
-Design goals:
-
-- Avoid shared mutable state
-- Prefer message passing over direct coupling
-- Keep execution units isolated
-- Ensure deterministic shutdown behavior
-
-Workers are daemonized and consume events until receiving a termination signal.
-
----
-
-## Project Structure
-event-driven-task-engine/
-│
-├── engine/
-│ ├── dispatcher.py
-│ ├── worker.py
-│ ├── events.py
-│ └── logger.py
-│
-├── examples/
-│ └── demo.py
-│
-├── tests/
-│ └── test_dispatcher.py
-│
-├── main.py
-├── requirements.txt
-└── README.md
-
----
-
-## Running the Example
+From repository root:
 
 ```bash
-python main.py
+python -m main
+python -m examples.demo
+```
 
-Example Output:
-Handling event: event-1
-Handling event: event-2
-Handling event: event-3
-Design Decisions
-1. Queue-Based Communication
+## Testing
 
-A thread-safe queue allows safe communication between producer (dispatcher) and consumers (workers).
+```bash
+python -m pytest -q
+```
 
-2. Explicit Lifecycle Control
+## Project Structure
 
-The dispatcher explicitly starts and stops workers using sentinel values for clean shutdown.
+```text
+event-driven-task-engine/
+├── engine/
+│   ├── dispatcher.py
+│   ├── worker.py
+│   ├── events.py
+│   └── logger.py
+├── examples/
+│   └── demo.py
+├── tests/
+│   ├── test_dispatcher.py
+│   └── test_events.py
+├── main.py
+├── pyproject.toml
+└── README.md
+```
 
-3. Encapsulated Event Logic
+## Why This Is Portfolio-Relevant
 
-Events own their behavior, promoting extensibility and reducing dispatcher complexity.
-
-4. Minimal Shared State
-
-The design avoids shared mutable global state to reduce concurrency bugs.
-
-Observability & Debugging
-
-Although minimal, the structure supports:
-
-Structured logging integration
-
-Execution tracing
-
-Runtime diagnostics
-
-Profiling hooks
-
-The architecture is intentionally observability-friendly.
-
-Testing
-
-Basic unit tests validate dispatcher behavior and worker execution flow.
-
-Run tests using:
-
-pytest
-Possible Extensions
-
-This minimal engine can be extended with:
-
-Asyncio-based implementation
-
-Priority queues
-
-Retry and backoff strategies
-
-Metrics collection
-
-Structured JSON logging
-
-Distributed broker integration (e.g., Redis, RabbitMQ)
-
-Horizontal scaling
-
-Engineering Focus
-
-This repository emphasizes:
-
-Architectural clarity over size
-
-Readability over abstraction complexity
-
-Concurrency correctness
-
-Maintainability
-
-Explicit system reasoning
-
-It reflects a backend engineering mindset applied to a focused example system.
-
-Author
-
-Panagiotis Panageas
-BSc Computer Science (In Progress)
+- Demonstrates practical concurrency control with explicit lifecycle management.
+- Shows clean separations between orchestration, execution, and event behavior.
+- Includes targeted tests that verify behavior and failure modes, not just happy paths.
+- Keeps implementation minimal while preserving production-style operational semantics.

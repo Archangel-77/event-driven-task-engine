@@ -1,3 +1,10 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "event-driven-task-engine"
+version = "0.1.0"
+description = "Lightweight event-driven task engine"
+authors = [{name = "Panagiotis Panageas"}]
+requires-python = ">=3.8"
